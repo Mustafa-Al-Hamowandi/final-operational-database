@@ -113,12 +113,6 @@ Elapsed: 00:00:00.024
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:00.012
-
-
-
-PL/SQL procedure successfully completed.
-
 ResultSet #1
 
 
