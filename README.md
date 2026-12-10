@@ -65,96 +65,135 @@ The `DROP TABLE` statements at the top are commented out so the first run does n
 | `ShippingMethod_vw` | Orders with the `Pickup` shipping method and the staff assigned to them |
 
 
-Sample output:
 
+## Sample output
+
+Results from running each procedure and view against the sample data.
+
+### GetVendorbyProduct_sp (UNION)
+
+```sql
+EXEC GetVendorbyProduct_sp;
+```
+
+```
+PRODUCTID  VENDORID  PRODUCTNAME              PHONE
+---------  --------  -----------------------  ------------
+74         27        Pepper - Black, Crushed  713-358-0690
+44         100       Jicama                   865-953-4457
+75         5         Gatorade - Orange        916-944-2604
+41         84        Butter - Salted          559-148-3723
+```
+
+### GetStaffbyOrder_sp (subquery)
+
+```sql
+EXEC GetStaffbyOrder_sp;
+```
+
+```
+ORDERID  STAFFID  ORDERSTATUS
+-------  -------  -------------
+68       57       Not Processed
+15       59       Not Processed
+```
+
+### GetCustomerIDbyOrderID_sp (parameters)
+
+```sql
+EXEC GetCustomerIDbyOrderID_sp('Sonnie', 'Ziehms');
+```
+
+```
+CUSTOMERID  FIRSTNAME  LASTNAME  ORDERID
+----------  ---------  --------  -------
+12          Sonnie     Ziehms    68
+```
+
+### AddVendor_sp (transaction)
+
+```sql
+EXEC AddVendor_sp(91, '407-583-8006', '9 Sugar Parkway', 'Orlando', 'Florida', '32885');
+```
+
+```
 PL/SQL procedure successfully completed.
+```
 
-ResultSet #1
+### ProcessCustomerOrder_sp (GROUP BY / HAVING)
 
+```sql
+EXEC ProcessCustomerOrder_sp;
+```
 
- PRODUCTID   VENDORID PRODUCTNAME                    PHONE       
----------- ---------- ------------------------------ ------------
-        74         27 Pepper - Black, Crushed 713-358-0690
-        44        100 Jicama                     865-953-4457
-        75          5 Gatorade - Orange 916-944-2604
-        41         84 Butter - Salted        559-148-3723
-Elapsed: 00:00:00.033
+```
+STATE         ORDERCOUNT
+------------  ----------
+California    2
+Pennsylvania  2
+Texas         2
+```
 
+### MeetSalesGoal_sp (CASE)
 
+```sql
+EXEC MeetSalesGoal_sp;
+```
 
-PL/SQL procedure successfully completed.
+```
+PRICE  IS_A_GOAL
+-----  ---------
+39.99  GOAL MET
+39.99  GOAL MET
+39.99  GOAL MET
+59.99  GOAL MET
+39.99  GOAL MET
+39.99  GOAL MET
+59.99  GOAL MET
+59.99  GOAL MET
+49.99  GOAL MET
+29.99  Not Met
+```
 
-ResultSet #1
+### CustomerOrderState_sp (WHERE)
 
+```sql
+EXEC CustomerOrderState_sp;
+```
 
-   ORDERID    STAFFID ORDERSTATUS         
----------- ---------- --------------------
-        68         57 Not Processed
-        15         59 Not Processed
-Elapsed: 00:00:00.016
+```
+CUSTOMERID  ORDERID  STATE
+----------  -------  --------
+12          68       Nebraska
+```
 
+### OrderStatusReport_vw
 
+```sql
+SELECT OrderID, StaffID, OrderStatus FROM OrderStatusReport_vw;
+```
 
-PL/SQL procedure successfully completed.
+```
+ORDERID  STAFFID  ORDERSTATUS
+-------  -------  ----------------
+41       27       Ready for Pickup
+2        7        Ready for Pickup
+76       31       Ready for Pickup
+```
 
-ResultSet #1
+### ShippingMethod_vw
 
+```sql
+SELECT OrderID, StaffID, ShippingMethod FROM ShippingMethod_vw;
+```
 
-CUSTOMERID FIRSTNAME                      LASTNAME
----------- ------------------------------ ------------------------------
-   ORDERID
-----------
-        12 Sonnie                    Ziehms                   
-        68
-
-Elapsed: 00:00:00.024
-
-
-
-PL/SQL procedure successfully completed.
-
-ResultSet #1
-
-
-STATE                          ORDERCOUNT
------------------------------- ----------
-California                         2
-Pennsylvania                   2
-Texas                               2
-Elapsed: 00:00:00.022
-
-
-
-PL/SQL procedure successfully completed.
-
-ResultSet #1
-
-
-     PRICE IS_A_GOA
----------- --------
-     39.99 GOAL MET
-     39.99 GOAL MET
-     39.99 GOAL MET
-     59.99 GOAL MET
-     39.99 GOAL MET
-     39.99 GOAL MET
-     59.99 GOAL MET
-     59.99 GOAL MET
-     49.99 GOAL MET
-     29.99 Not Met
-Elapsed: 00:00:00.011
-
-
-
-PL/SQL procedure successfully completed.
-
-ResultSet #1
-
-
-CUSTOMERID    ORDERID STATE                         
----------- ---------- ------------------------------
-        12         68 Nebraska               
-Elapsed: 00:00:00.012
+```
+ORDERID  STAFFID  SHIPPINGMETHOD
+-------  -------  --------------
+41       27       Pickup
+2        7        Pickup
+76       31       Pickup
+```
 
 
 
